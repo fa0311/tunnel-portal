@@ -49,7 +49,16 @@ export const createApp = ({ wgEasy, domain, first, idle }: AppOptions) => {
     const form = IssueSchema.safeParse(await c.req.parseBody());
 
     if (!form.success) {
-      return c.text("名前は 1〜32 文字で入力してください。", 400);
+      return c.html(<Top domain={domain} {...limits} error="名前は 1〜32 文字で入力してください。" />, 400);
+    }
+
+    const clients = await wgEasy.list();
+
+    if (clients.some((client) => client.name === form.data.name)) {
+      return c.html(
+        <Top domain={domain} {...limits} error={`「${form.data.name}」はもう使われています。別の名前にしてください。`} />,
+        409,
+      );
     }
 
     const now = Temporal.Now.instant();

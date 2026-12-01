@@ -4,9 +4,10 @@ type TopProps = {
   domain: string;
   firstMinutes: number;
   idleDays: number;
+  error?: string;
 };
 
-export const Top = ({ domain, firstMinutes, idleDays }: TopProps) => (
+export const Top = ({ domain, firstMinutes, idleDays, error }: TopProps) => (
   <Layout title={domain}>
     <p class="brand">{domain}</p>
     <h1>自分の PC のサーバーを、URL ひとつで友達に見せる</h1>
@@ -15,11 +16,12 @@ export const Top = ({ domain, firstMinutes, idleDays }: TopProps) => (
     </p>
 
     <form class="cta" method="post" action="/issue">
+      {error === undefined ? null : <p class="warn">{error}</p>}
       <label for="name">名前</label>
       <input id="name" name="name" type="text" required maxlength={32} placeholder="例: マイクラ鯖" />
       <button type="submit">自分用の URL をもらう</button>
       <p class="muted">
-        登録は要りません。名前は <a href="/list">発行済みの一覧</a> に表示されます。
+        登録は要りません。名前は <a href="/list">発行済みの一覧</a> に表示されます。ほかの人と同じ名前は使えません。
       </p>
     </form>
 

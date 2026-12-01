@@ -41,7 +41,7 @@ It has no database and no accounts. All state lives in wg-easy, in the expiry of
 
 ## Using a tunnel
 
-1. Open the site, type a name and press the button. The name appears on the public list.
+1. Open the site, type a name and press the button. The name appears on the public list and has to be unused.
 2. Save the configuration. It is shown only on that page.
 3. Import it into WireGuard and connect.
 4. Start a server on port 8000, listening on all interfaces:

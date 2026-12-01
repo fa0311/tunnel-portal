@@ -59,6 +59,7 @@ const style = `
   }
   .cta input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .cta .muted { margin: 0.2rem 0 0; }
+  .cta .warn { margin: 0 0 0.5rem; }
   .brand a { color: inherit; text-decoration: none; }
 
   table {
