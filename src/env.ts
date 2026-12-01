@@ -1,0 +1,13 @@
+import { z } from "zod";
+
+const EnvSchema = z.object({
+  PORT: z.coerce.number().int().default(8001),
+  TUNNEL_DOMAIN: z.string().min(1),
+  WG_EASY_URL: z.url().default("http://localhost:51821"),
+  WG_EASY_USERNAME: z.string().min(1),
+  WG_EASY_PASSWORD: z.string().min(1),
+  IDLE_DAYS: z.coerce.number().int().positive().default(30),
+  CHECK_INTERVAL_MINUTES: z.coerce.number().positive().default(60),
+});
+
+export const parseEnv = (input: unknown) => EnvSchema.parse(input);
