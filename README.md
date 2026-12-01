@@ -30,15 +30,18 @@ Three small parts, each doing one thing:
 
 tunnel-portal itself does three things:
 
-- **Issue**: the button creates a wg-easy client that expires in `IDLE_DAYS` and shows its configuration once, as text, a download and a QR code.
-- **Extend**: every `CHECK_INTERVAL_MINUTES` it moves the expiry of each client that has connected to `IDLE_DAYS` after its latest handshake.
-- **Disable**: a client that stays away runs into its expiry, and wg-easy disables it. Nothing here has to do that.
+- **Issue**: you type a name and press the button. It creates a wg-easy client that expires in `FIRST_MINUTES` and shows its configuration once, as a download, a QR code and text.
+- **List**: `/list` shows every tunnel with its name, address and time left.
+- **Extend**: every `CHECK_INTERVAL_SECONDS` it moves the expiry of each client that has connected to `IDLE_DAYS` after its latest handshake.
+- **Remove**: a client whose expiry has passed is deleted, which frees its number.
 
-It has no database and no accounts. All state lives in wg-easy, and everything else (enabling a client again, deleting, making one permanent) is done in the wg-easy UI. A client without an expiry is never touched.
+So a tunnel nobody connects to is gone after ten minutes, and one that is in use lives until a week after it was last used.
+
+It has no database and no accounts. All state lives in wg-easy, in the expiry of each client. A client without an expiry is never touched, so tunnels made permanent in the wg-easy UI stay.
 
 ## Using a tunnel
 
-1. Open the site and press the button.
+1. Open the site, type a name and press the button. The name appears on the public list.
 2. Save the configuration. It is shown only on that page.
 3. Import it into WireGuard and connect.
 4. Start a server on port 8000, listening on all interfaces:
@@ -49,7 +52,7 @@ It has no database and no accounts. All state lives in wg-easy, and everything e
 
 5. Open `https://<number>.tunnel.example.com`.
 
-A tunnel is disabled after `IDLE_DAYS` without a connection. If that happens, or the configuration is lost, press the button again. The number changes.
+Connect within `FIRST_MINUTES` (10 minutes) of pressing the button, or the tunnel is removed. After that it stays until `IDLE_DAYS` (7 days) pass without a connection. If it is gone, or the configuration is lost, press the button again. The number changes.
 
 ## Setup
 
@@ -97,16 +100,17 @@ docker compose up -d
 | `WG_EASY_USERNAME` | required | wg-easy admin user. |
 | `WG_EASY_PASSWORD` | required | Its password. |
 | `WG_EASY_URL` | `http://localhost:51821` | wg-easy address. The default fits a shared network namespace. |
-| `IDLE_DAYS` | `30` | Days without a connection before a client is disabled. |
-| `CHECK_INTERVAL_MINUTES` | `60` | How often handshakes are checked. |
+| `FIRST_MINUTES` | `10` | Minutes a new client has to connect for the first time. |
+| `IDLE_DAYS` | `7` | Days without a connection before a client is removed. |
+| `CHECK_INTERVAL_SECONDS` | `60` | How often clients are checked. Keep it well below `FIRST_MINUTES`. |
 | `PORT` | `8001` | Listening port. |
 
 ## Limits
 
 - **Anyone who can open the page can issue a tunnel**, and whatever they serve appears under your domain. Share it with people you trust, or put authentication in front of it.
 - **Ports are fixed**: 8000 for HTTP and 25565 for Minecraft.
-- **One /24**: numbers 2 to 254. Disabled clients keep their number until they are deleted in wg-easy.
-- **Handshakes are forgotten when wg-easy restarts.** A connection is missed only if wg-easy restarts before the next check, and one missed check costs nothing while the client keeps connecting.
+- **One /24**: numbers 2 to 254.
+- **Handshakes are forgotten when wg-easy restarts.** A connection is missed only if wg-easy restarts before the next check, and that costs nothing while the client keeps connecting.
 - **The page is in Japanese.**
 
 ## Development

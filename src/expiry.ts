@@ -5,14 +5,24 @@ type Client = {
 };
 
 // 期限のないピアは管理者が意図して作ったものなので触らない。
-// 書き込みを 1 ピア 1 日 1 回までに抑えるため、1 日以上延びるときだけ返す。
-export const nextExpiry = (client: Client, idle: Temporal.Duration) => {
-  if (!client.enabled || client.expiresAt === null || client.latestHandshakeAt === null) {
-    return undefined;
+// 書き込みを 1 ピア 1 日 1 回までに抑えるため、1 日以上延びるときだけ延長する。
+export const nextAction = (client: Client, idle: Temporal.Duration, now: Temporal.Instant) => {
+  if (client.expiresAt === null) {
+    return { type: "keep" } as const;
   }
 
-  const next = client.latestHandshakeAt.add(idle);
-  const threshold = client.expiresAt.add({ hours: 24 });
+  if (client.enabled && client.latestHandshakeAt !== null) {
+    const expiresAt = client.latestHandshakeAt.add(idle);
+    const threshold = client.expiresAt.add({ hours: 24 });
 
-  return Temporal.Instant.compare(next, threshold) > 0 ? next : undefined;
+    if (Temporal.Instant.compare(expiresAt, threshold) > 0) {
+      return { type: "extend", expiresAt } as const;
+    }
+  }
+
+  if (Temporal.Instant.compare(client.expiresAt, now) <= 0) {
+    return { type: "remove" } as const;
+  }
+
+  return { type: "keep" } as const;
 };

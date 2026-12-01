@@ -1,23 +1,59 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import { Issued } from "./issued.js";
+import { List } from "./list.js";
+import { remaining } from "./remaining.js";
 import { Top } from "./top.js";
 import type { WgEasy } from "./wg-easy.js";
+
+// 制御文字は wg-easy が拒否する。
+const IssueSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(32)
+    .regex(/^[^\x00-\x1F\x7F]+$/),
+});
 
 type AppOptions = {
   wgEasy: WgEasy;
   domain: string;
+  first: Temporal.Duration;
   idle: Temporal.Duration;
 };
 
-export const createApp = ({ wgEasy, domain, idle }: AppOptions) => {
+export const createApp = ({ wgEasy, domain, first, idle }: AppOptions) => {
   const app = new Hono();
-  const idleDays = idle.hours / 24;
+  const limits = { firstMinutes: first.minutes, idleDays: idle.hours / 24 };
+  const hostOf = (address: string) => `${address.split(".").at(-1)}.${domain}`;
 
-  app.get("/", (c) => c.html(<Top domain={domain} idleDays={idleDays} />));
+  app.get("/", (c) => c.html(<Top domain={domain} {...limits} />));
+
+  app.get("/list", async (c) => {
+    const now = Temporal.Now.instant();
+    const clients = await wgEasy.list();
+    const tunnels = clients
+      .map((client) => ({
+        number: Number(client.ipv4Address.split(".").at(-1)),
+        name: client.name,
+        host: hostOf(client.ipv4Address),
+        remaining: remaining(client.expiresAt, now),
+      }))
+      .toSorted((a, b) => a.number - b.number);
+
+    return c.html(<List domain={domain} tunnels={tunnels} />);
+  });
 
   app.post("/issue", async (c) => {
-    const now = Temporal.Now.instant().round("second");
-    const id = await wgEasy.create(`portal-${now}`, now.add(idle));
+    const form = IssueSchema.safeParse(await c.req.parseBody());
+
+    if (!form.success) {
+      return c.text("名前は 1〜32 文字で入力してください。", 400);
+    }
+
+    const now = Temporal.Now.instant();
+    const id = await wgEasy.create(form.data.name, now.add(first).round("second"));
     const [address, configuration, qrcode] = await Promise.all([
       wgEasy.address(id),
       wgEasy.configuration(id),
@@ -28,10 +64,11 @@ export const createApp = ({ wgEasy, domain, idle }: AppOptions) => {
 
     return c.html(
       <Issued
-        host={`${address.split(".").at(-1)}.${domain}`}
+        name={form.data.name}
+        host={hostOf(address)}
         configuration={configuration}
         qrcode={qrcode}
-        idleDays={idleDays}
+        {...limits}
       />,
     );
   });

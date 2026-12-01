@@ -1,39 +1,69 @@
 import { Layout } from "./layout.js";
 
-export const Top = ({ domain, idleDays }: { domain: string; idleDays: number }) => (
+type TopProps = {
+  domain: string;
+  firstMinutes: number;
+  idleDays: number;
+};
+
+export const Top = ({ domain, firstMinutes, idleDays }: TopProps) => (
   <Layout title={domain}>
-    <h1>{domain}</h1>
-    <p>
-      自分の PC で動かしているサーバーを、ポート開放なしでインターネットに公開できます。
-      WireGuard で繋ぐと番号がひとつ割り当てられ、その番号のホスト名が自分の PC に届きます。
+    <p class="brand">{domain}</p>
+    <h1>自分の PC のサーバーを、URL ひとつで友達に見せる</h1>
+    <p class="lead">
+      PC で動かしているサイトや Minecraft サーバーに、外から入れる URL を発行します。ルーターの設定は要りません。
     </p>
 
-    <h2>届き先</h2>
-    <ul>
-      <li>
-        Web: <code>https://番号.{domain}</code> → PC の <code>8000</code> 番ポート(WebSocket も可)
-      </li>
-      <li>
-        Minecraft: <code>番号.{domain}</code> → PC の <code>25565</code> 番ポート
-      </li>
-    </ul>
+    <form class="cta" method="post" action="/issue">
+      <label for="name">名前</label>
+      <input id="name" name="name" type="text" required maxlength={32} placeholder="例: yuki のマイクラ" />
+      <button type="submit">自分用の URL をもらう</button>
+      <p class="muted">
+        登録は要りません。名前は <a href="/list">発行済みの一覧</a> に表示されます。
+      </p>
+    </form>
 
-    <h2>使い方</h2>
-    <ol>
-      <li>下のボタンで設定を発行する。</li>
-      <li>設定を WireGuard に読み込んで接続する。</li>
-      <li>
-        PC でサーバーを起動する。例: <code>python -m http.server 8000</code>
+    <h2>こうなります</h2>
+    <div class="routes">
+      <div class="card route">
+        <span class="label">サイト</span>
+        <span class="from">https://5.{domain}</span>
+        <span class="to">→ あなたの PC の localhost:8000 が見える</span>
+      </div>
+      <div class="card route">
+        <span class="label">Minecraft</span>
+        <span class="from">5.{domain}</span>
+        <span class="to">→ あなたの PC のサーバーに入れる</span>
+      </div>
+    </div>
+    <p class="muted">「5」のところは、発行するたびに決まる自分の番号です。</p>
+
+    <h2>やること</h2>
+    <ol class="steps">
+      <li class="card">
+        <strong>名前を入れてボタンを押す</strong>
+        <p>自分用の URL と設定ファイルが出てきます。</p>
+      </li>
+      <li class="card">
+        <strong>WireGuard に設定ファイルを入れる</strong>
+        <p>
+          <a href="https://www.wireguard.com/install/">WireGuard</a> は無料のアプリです。読み込んで有効にするだけです。
+        </p>
+      </li>
+      <li class="card">
+        <strong>URL を友達に教える</strong>
+        <p>WireGuard を有効にしている間、PC のサーバーに外から入れます。</p>
       </li>
     </ol>
 
-    <h2>発行</h2>
-    <p>
-      設定は発行した画面でしか表示されません。{idleDays} 日間接続がないと無効になります。
-      なくしたときや無効になったときは、もう一度発行してください(番号は変わります)。
-    </p>
-    <form method="post" action="/issue">
-      <button type="submit">設定を発行する</button>
-    </form>
+    <h2>知っておくこと</h2>
+    <ul class="plain">
+      <li>設定ファイルは、ボタンを押した直後の画面でしか受け取れません。</li>
+      <li>発行から {firstMinutes} 分以内に WireGuard でつながないと、その URL は消えます。</li>
+      <li>一度つなげば、最後に使ってから {idleDays} 日間は使えます。消えたら、もう一度ボタンを押してください。</li>
+      <li>
+        残りの期限は <a href="/list">発行済みの一覧</a> で見られます。
+      </li>
+    </ul>
   </Layout>
 );
