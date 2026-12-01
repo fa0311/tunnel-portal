@@ -65,7 +65,8 @@ services:
     container_name: tunnel-portal
     restart: unless-stopped
     depends_on:
-      - wg-easy
+      wg-easy:
+        condition: service_healthy # the first check runs at startup
     environment:
       TUNNEL_DOMAIN: tunnel.example.com
     env_file:
