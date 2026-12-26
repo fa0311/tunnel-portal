@@ -53,7 +53,7 @@ It has no database and no accounts. All state lives in wg-easy, in the expiry of
 
 5. Open `https://<number>.tunnel.example.com`.
 
-For anything else, listen on port `30000 + <number>` (TCP or UDP) and hand out `<number>.tunnel.example.com:<port>`. The page shows the port. Whoever connects over UDP has to open `https://<number>.tunnel.example.com` in a browser first, which allows their address for 24 hours. It works even when no site is running.
+For anything else, listen on port `30000 + <number>` (TCP or UDP) and hand out `<number>.tunnel.example.com:<port>`. The page shows the port. Whoever connects over UDP has to open `https://<number>.tunnel.example.com` in a browser first, which allows their address for 24 hours. It counts even when no site is running and the page is an error.
 
 Connect within `FIRST_MINUTES` (10 minutes) of pressing the button, or the tunnel is removed. After that it stays until `IDLE_DAYS` (7 days) pass without a connection. If it is gone, or the configuration is lost, press the button again. The number changes.
 
