@@ -1,6 +1,8 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
 import { parseEnv } from "./env.js";
+import { isOpen } from "./probe.js";
+import { createServices } from "./services.js";
 import { sweep } from "./sweep.js";
 import { createWgEasy } from "./wg-easy.js";
 
@@ -17,7 +19,8 @@ const tick = () => sweep(wgEasy, idle).catch((error: unknown) => console.error(e
 const timer = setInterval(tick, env.CHECK_INTERVAL_SECONDS * 1000);
 void tick();
 
-const app = createApp({ wgEasy, domain: env.TUNNEL_DOMAIN, portBase: env.PORT_BASE, first, idle });
+const services = createServices({ portBase: env.PORT_BASE, isOpen });
+const app = createApp({ wgEasy, services, domain: env.TUNNEL_DOMAIN, portBase: env.PORT_BASE, first, idle });
 const server = serve({ fetch: app.fetch, port: env.PORT });
 
 process.once("SIGTERM", () => {

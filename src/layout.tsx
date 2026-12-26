@@ -77,6 +77,19 @@ const style = `
   th { font-size: 0.85rem; color: var(--muted); }
   tr:last-child td { border-bottom: none; }
   td:last-child, th:last-child { white-space: nowrap; }
+  .nowrap { white-space: nowrap; }
+  .sub { display: block; font-size: 0.85rem; color: var(--muted); }
+  .badge {
+    display: inline-block;
+    margin: 0.1rem 0.3rem 0.1rem 0;
+    padding: 0 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
   .empty { margin-top: 1.8rem; color: var(--muted); }
 
   .card {
