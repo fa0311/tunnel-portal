@@ -86,6 +86,10 @@ export const Issued = ({ name, host, port, configuration, qrcode, firstMinutes, 
           </code>{" "}
           を教えます。TCP と UDP のどちらも届きます。
         </p>
+        <p>
+          UDP で入る人には、先にブラウザで <code>https://{host}</code>{" "}
+          を開いてもらってください。開いた端末の回線から 24 時間だけ入れます。
+        </p>
       </li>
     </ol>
 
@@ -99,6 +103,10 @@ export const Issued = ({ name, host, port, configuration, qrcode, firstMinutes, 
       <li>
         <code>{port}</code> 番以外のポートには届きません。サーバーの設定で待ち受けポートを{" "}
         <code>{port}</code> に変えてください。
+      </li>
+      <li>
+        UDP のゲームに入れないときは、入る人がブラウザで <code>https://{host}</code>{" "}
+        を開いてから、もう一度試してもらってください。
       </li>
       <li>
         発行から {firstMinutes} 分以内につながなかったときと、{idleDays} 日使わなかったときは URL が消えます。

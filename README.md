@@ -26,7 +26,7 @@ visitor ──https──▶ Traefik ──▶ tunnel-portal ──API───�
 Three small parts, each doing one thing:
 
 - **[wg-easy](https://github.com/wg-easy/wg-easy)** runs WireGuard and owns every client. Client `10.8.0.7` is number `7`.
-- **nginx** sends `<number>.tunnel.example.com` to `10.8.0.<number>`. For Minecraft it reads the server address from the handshake packet, so every client shares port 25565. Raw TCP and UDP carry no name, so there the port picks the client: `30000 + <number>` goes to the same port on `10.8.0.<number>`.
+- **nginx** sends `<number>.tunnel.example.com` to `10.8.0.<number>`. For Minecraft it reads the server address from the handshake packet, so every client shares port 25565. Raw TCP and UDP carry no name, so there the port picks the client: `30000 + <number>` goes to the same port on `10.8.0.<number>`. UDP is let through only from addresses that opened `https://<number>.tunnel.example.com` in the last 24 hours, so the server cannot be used to reflect traffic at a spoofed address.
 - **tunnel-portal** (this repository) is the page with the button.
 
 tunnel-portal itself does three things:
@@ -53,7 +53,7 @@ It has no database and no accounts. All state lives in wg-easy, in the expiry of
 
 5. Open `https://<number>.tunnel.example.com`.
 
-For anything else, listen on port `30000 + <number>` (TCP or UDP) and hand out `<number>.tunnel.example.com:<port>`. The page shows the port.
+For anything else, listen on port `30000 + <number>` (TCP or UDP) and hand out `<number>.tunnel.example.com:<port>`. The page shows the port. Whoever connects over UDP has to open `https://<number>.tunnel.example.com` in a browser first, which allows their address for 24 hours. It works even when no site is running.
 
 Connect within `FIRST_MINUTES` (10 minutes) of pressing the button, or the tunnel is removed. After that it stays until `IDLE_DAYS` (7 days) pass without a connection. If it is gone, or the configuration is lost, press the button again. The number changes.
 
@@ -113,7 +113,8 @@ docker compose up -d
 
 - **Anyone who can open the page can issue a tunnel**, and whatever they serve appears under your domain. Share it with people you trust, or put authentication in front of it.
 - **Ports are fixed**: 8000 for HTTP, 25565 for Minecraft and one more per client for everything else.
-- **The per-client port hides the visitor**: the machine sees those connections coming from `10.8.0.1`, and an idle UDP session is dropped after 5 minutes.
+- **The per-client port hides the visitor**: the machine sees those connections coming from `10.8.0.1`, and an idle UDP session is dropped after 1 minute. One address gets 20 UDP sessions at 1 MB/s down each.
+- **UDP needs a visit first**: the allowed addresses live in nginx memory, so everyone has to open the site again after nginx restarts. Traefik must be the only way to reach nginx on port 8000, because the address is read from its `X-Real-IP` header.
 - **The list sees TCP only**: a server that speaks UDP on the per-client port works, but the list cannot tell that it is running.
 - **One /24**: numbers 2 to 254.
 - **Transfer counts start over when wg-easy restarts.**
