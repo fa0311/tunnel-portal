@@ -61,6 +61,7 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./mc.js:/etc/nginx/mc.js:ro
+      - ./udp.js:/etc/nginx/udp.js:ro
     network_mode: "service:wg-easy"
 
   tunnel-portal:

@@ -76,6 +76,7 @@ export const Top = ({ domain, portBase, firstMinutes, idleDays, error }: TopProp
       <li>
         残りの期限は <a href="/list">発行済みの一覧</a> で見られます。
       </li>
+      <li>UDP で入る人は、先にブラウザで URL を開く必要があります。開いてから 24 時間入れます。</li>
     </ul>
   </Layout>
 );
