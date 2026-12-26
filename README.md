@@ -7,6 +7,7 @@ Press a button, import the WireGuard configuration it gives you, and a server on
 ```text
 https://7.tunnel.example.com  ->  your machine, port 8000   (HTTP and WebSocket)
 7.tunnel.example.com          ->  your machine, port 25565  (Minecraft)
+7.tunnel.example.com:30007    ->  your machine, port 30007  (any TCP or UDP)
 ```
 
 No account, no agent to install, no port forwarding on your side. The only client is WireGuard.
@@ -17,7 +18,7 @@ No account, no agent to install, no port forwarding on your side. The only clien
                         ┌──────────────── your server ────────────────┐
 browser ──https──▶ Traefik ──▶ nginx ──▶ 10.8.0.7:8000 ─┐             │
 Minecraft ──25565────────────▶ nginx ──▶ 10.8.0.7:25565 ─┤  WireGuard  │ ══▶ the machine
-                                                         │  (wg-easy)  │     holding client 7
+anything ──30007─────────────▶ nginx ──▶ 10.8.0.7:30007 ─┤  (wg-easy)  │     holding client 7
 visitor ──https──▶ Traefik ──▶ tunnel-portal ──API──────▶┘             │
                         └─────────────────────────────────────────────┘
 ```
@@ -25,13 +26,13 @@ visitor ──https──▶ Traefik ──▶ tunnel-portal ──API───�
 Three small parts, each doing one thing:
 
 - **[wg-easy](https://github.com/wg-easy/wg-easy)** runs WireGuard and owns every client. Client `10.8.0.7` is number `7`.
-- **nginx** sends `<number>.tunnel.example.com` to `10.8.0.<number>`. For Minecraft it reads the server address from the handshake packet, so every client shares port 25565.
+- **nginx** sends `<number>.tunnel.example.com` to `10.8.0.<number>`. For Minecraft it reads the server address from the handshake packet, so every client shares port 25565. Raw TCP and UDP carry no name, so there the port picks the client: `30000 + <number>` goes to the same port on `10.8.0.<number>`.
 - **tunnel-portal** (this repository) is the page with the button.
 
 tunnel-portal itself does three things:
 
 - **Issue**: you type a name and press the button. It creates a wg-easy client that expires in `FIRST_MINUTES` and shows its configuration once, as a download, a QR code and text.
-- **List**: `/list` shows every tunnel with its name, address and time left.
+- **List**: `/list` shows every tunnel with its name, address, port and time left.
 - **Extend**: every `CHECK_INTERVAL_SECONDS` it moves the expiry of each client that has connected to `IDLE_DAYS` after its latest handshake.
 - **Remove**: a client whose expiry has passed is deleted, which frees its number.
 
@@ -52,6 +53,8 @@ It has no database and no accounts. All state lives in wg-easy, in the expiry of
 
 5. Open `https://<number>.tunnel.example.com`.
 
+For anything else, listen on port `30000 + <number>` (TCP or UDP) and hand out `<number>.tunnel.example.com:<port>`. The page shows the port.
+
 Connect within `FIRST_MINUTES` (10 minutes) of pressing the button, or the tunnel is removed. After that it stays until `IDLE_DAYS` (7 days) pass without a connection. If it is gone, or the configuration is lost, press the button again. The number changes.
 
 ## Setup
@@ -62,7 +65,7 @@ Connect within `FIRST_MINUTES` (10 minutes) of pressing the button, or the tunne
 
 - Point `tunnel.example.com` and `*.tunnel.example.com` at the server.
 - The wildcard certificate needs a DNS challenge. The example expects a Traefik certificate resolver named `default` that can do one.
-- Open `51820/udp` for WireGuard and `25565/tcp` for Minecraft.
+- Open `51820/udp` for WireGuard, `25565/tcp` for Minecraft and `30002-30254` (TCP and UDP) for the per-client ports.
 
 ### 2. Start wg-easy and configure it
 
@@ -103,12 +106,14 @@ docker compose up -d
 | `FIRST_MINUTES` | `10` | Minutes a new client has to connect for the first time. |
 | `IDLE_DAYS` | `7` | Days without a connection before a client is removed. |
 | `CHECK_INTERVAL_SECONDS` | `60` | How often clients are checked. Keep it well below `FIRST_MINUTES`. |
+| `PORT_BASE` | `30000` | Client `<number>` is shown port `PORT_BASE + <number>`. It has to match the ranges in `nginx.conf` and `docker-compose.yml`. |
 | `PORT` | `8001` | Listening port. |
 
 ## Limits
 
 - **Anyone who can open the page can issue a tunnel**, and whatever they serve appears under your domain. Share it with people you trust, or put authentication in front of it.
-- **Ports are fixed**: 8000 for HTTP and 25565 for Minecraft.
+- **Ports are fixed**: 8000 for HTTP, 25565 for Minecraft and one more per client for everything else.
+- **The per-client port hides the visitor**: the machine sees those connections coming from `10.8.0.1`, and an idle UDP session is dropped after 5 minutes.
 - **One /24**: numbers 2 to 254.
 - **Handshakes are forgotten when wg-easy restarts.** A connection is missed only if wg-easy restarts before the next check, and that costs nothing while the client keeps connecting.
 - **The page is in Japanese.**

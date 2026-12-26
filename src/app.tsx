@@ -19,25 +19,30 @@ const IssueSchema = z.object({
 type AppOptions = {
   wgEasy: WgEasy;
   domain: string;
+  portBase: number;
   first: Temporal.Duration;
   idle: Temporal.Duration;
 };
 
-export const createApp = ({ wgEasy, domain, first, idle }: AppOptions) => {
+export const createApp = ({ wgEasy, domain, portBase, first, idle }: AppOptions) => {
   const app = new Hono();
   const limits = { firstMinutes: first.minutes, idleDays: idle.hours / 24 };
-  const hostOf = (address: string) => `${address.split(".").at(-1)}.${domain}`;
+  const numberOf = (address: string) => Number(address.split(".").at(-1));
+  const hostOf = (address: string) => `${numberOf(address)}.${domain}`;
+  const portOf = (address: string) => portBase + numberOf(address);
+  const top = { domain, portBase, ...limits };
 
-  app.get("/", (c) => c.html(<Top domain={domain} {...limits} />));
+  app.get("/", (c) => c.html(<Top {...top} />));
 
   app.get("/list", async (c) => {
     const now = Temporal.Now.instant();
     const clients = await wgEasy.list();
     const tunnels = clients
       .map((client) => ({
-        number: Number(client.ipv4Address.split(".").at(-1)),
+        number: numberOf(client.ipv4Address),
         name: client.name,
         host: hostOf(client.ipv4Address),
+        port: portOf(client.ipv4Address),
         remaining: remaining(client.expiresAt, now),
       }))
       .toSorted((a, b) => a.number - b.number);
@@ -49,14 +54,14 @@ export const createApp = ({ wgEasy, domain, first, idle }: AppOptions) => {
     const form = IssueSchema.safeParse(await c.req.parseBody());
 
     if (!form.success) {
-      return c.html(<Top domain={domain} {...limits} error="名前は 1〜32 文字で入力してください。" />, 400);
+      return c.html(<Top {...top} error="名前は 1〜32 文字で入力してください。" />, 400);
     }
 
     const clients = await wgEasy.list();
 
     if (clients.some((client) => client.name === form.data.name)) {
       return c.html(
-        <Top domain={domain} {...limits} error={`「${form.data.name}」はもう使われています。別の名前にしてください。`} />,
+        <Top {...top} error={`「${form.data.name}」はもう使われています。別の名前にしてください。`} />,
         409,
       );
     }
@@ -75,6 +80,7 @@ export const createApp = ({ wgEasy, domain, first, idle }: AppOptions) => {
       <Issued
         name={form.data.name}
         host={hostOf(address)}
+        port={portOf(address)}
         configuration={configuration}
         qrcode={qrcode}
         {...limits}

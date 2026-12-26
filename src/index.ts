@@ -17,7 +17,7 @@ const tick = () => sweep(wgEasy, idle).catch((error: unknown) => console.error(e
 const timer = setInterval(tick, env.CHECK_INTERVAL_SECONDS * 1000);
 void tick();
 
-const app = createApp({ wgEasy, domain: env.TUNNEL_DOMAIN, first, idle });
+const app = createApp({ wgEasy, domain: env.TUNNEL_DOMAIN, portBase: env.PORT_BASE, first, idle });
 const server = serve({ fetch: app.fetch, port: env.PORT });
 
 process.once("SIGTERM", () => {

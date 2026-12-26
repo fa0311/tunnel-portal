@@ -2,17 +2,18 @@ import { Layout } from "./layout.js";
 
 type TopProps = {
   domain: string;
+  portBase: number;
   firstMinutes: number;
   idleDays: number;
   error?: string;
 };
 
-export const Top = ({ domain, firstMinutes, idleDays, error }: TopProps) => (
+export const Top = ({ domain, portBase, firstMinutes, idleDays, error }: TopProps) => (
   <Layout title={domain}>
     <p class="brand">{domain}</p>
     <h1>自分の PC のサーバーを、URL ひとつで友達に見せる</h1>
     <p class="lead">
-      PC で動かしているサイトや Minecraft サーバーに、外から入れる URL を発行します。ルーターの設定は要りません。
+      PC で動かしているサイトや Minecraft、そのほかのゲームサーバーに、外から入れる URL を発行します。ルーターの設定は要りません。
     </p>
 
     <form class="cta" method="post" action="/issue">
@@ -37,8 +38,17 @@ export const Top = ({ domain, firstMinutes, idleDays, error }: TopProps) => (
         <span class="from">5.{domain}</span>
         <span class="to">→ あなたの PC のサーバーに入れる</span>
       </div>
+      <div class="card route">
+        <span class="label">そのほか(TCP / UDP)</span>
+        <span class="from">
+          5.{domain}:{portBase + 5}
+        </span>
+        <span class="to">→ あなたの PC の {portBase + 5} 番ポートに届く</span>
+      </div>
     </div>
-    <p class="muted">「5」のところは、発行するたびに決まる自分の番号です。</p>
+    <p class="muted">
+      「5」のところは、発行するたびに決まる自分の番号です。ポートは {portBase} に自分の番号を足した数で、ひとり 1 つ使えます。
+    </p>
 
     <h2>やること</h2>
     <ol class="steps">
