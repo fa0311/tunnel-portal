@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { connection, traffic } from "./connection.js";
 import { Issued } from "./issued.js";
 import { List } from "./list.js";
 import { remaining } from "./remaining.js";
@@ -46,6 +47,8 @@ export const createApp = ({ wgEasy, services, domain, portBase, first, idle }: A
         host: hostOf(client.ipv4Address),
         port: portOf(client.ipv4Address),
         running: await services.running(client, now),
+        connection: connection(client.latestHandshakeAt, now),
+        traffic: traffic((client.transferRx ?? 0) + (client.transferTx ?? 0)),
         remaining: remaining(client.expiresAt, now),
       })),
     );

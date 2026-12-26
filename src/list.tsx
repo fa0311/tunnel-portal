@@ -3,12 +3,20 @@ import type { Running } from "./services.js";
 
 type ListProps = {
   domain: string;
-  tunnels: { name: string; host: string; port: number; running: Running; remaining: string }[];
+  tunnels: {
+    name: string;
+    host: string;
+    port: number;
+    running: Running;
+    connection: string;
+    traffic: string;
+    remaining: string;
+  }[];
 };
 
 const Services = ({ running, port }: { running: Running; port: number }) => {
   if (!running.online) {
-    return <span class="muted">未接続</span>;
+    return <span class="muted">-</span>;
   }
 
   if (!running.site && !running.minecraft && !running.port) {
@@ -31,7 +39,7 @@ export const List = ({ domain, tunnels }: ListProps) => (
     </p>
     <h1>発行済みの一覧</h1>
     <p class="lead">
-      つながっている間は、期限が自動で延びます。「動いているもの」は、いま外から入れるサーバーです。
+      つながっている間は、期限が自動で延びます。「動いているもの」は、いま外から入れるサーバーです。通信量は、サーバーが最後に再起動してからの合計です。
     </p>
 
     {tunnels.length === 0 ? (
@@ -43,11 +51,12 @@ export const List = ({ domain, tunnels }: ListProps) => (
             <th>名前</th>
             <th>URL</th>
             <th>動いているもの</th>
+            <th>接続</th>
             <th>期限</th>
           </tr>
         </thead>
         <tbody>
-          {tunnels.map(({ name, host, port, running, remaining }) => (
+          {tunnels.map(({ name, host, port, running, connection, traffic, remaining }) => (
             <tr>
               <td>{name}</td>
               <td>
@@ -55,6 +64,10 @@ export const List = ({ domain, tunnels }: ListProps) => (
               </td>
               <td>
                 <Services running={running} port={port} />
+              </td>
+              <td class="nowrap">
+                {connection}
+                <span class="sub">{traffic}</span>
               </td>
               <td>{remaining}</td>
             </tr>

@@ -32,7 +32,7 @@ Three small parts, each doing one thing:
 tunnel-portal itself does three things:
 
 - **Issue**: you type a name and press the button. It creates a wg-easy client that expires in `FIRST_MINUTES` and shows its configuration once, as a download, a QR code and text.
-- **List**: `/list` shows every tunnel with its name, address, what is running on it and time left. For that it tries a TCP connection to ports 8000, 25565 and the client's own port of every connected client when the page is opened, and keeps the answer for 5 seconds.
+- **List**: `/list` shows every tunnel with its name, address, what is running on it, whether it is connected, how much it has transferred and time left. For that it tries a TCP connection to ports 8000, 25565 and the client's own port of every connected client when the page is opened, and keeps the answer for 5 seconds.
 - **Extend**: every `CHECK_INTERVAL_SECONDS` it moves the expiry of each client that has connected to `IDLE_DAYS` after its latest handshake.
 - **Remove**: a client whose expiry has passed is deleted, which frees its number.
 
@@ -116,6 +116,7 @@ docker compose up -d
 - **The per-client port hides the visitor**: the machine sees those connections coming from `10.8.0.1`, and an idle UDP session is dropped after 5 minutes.
 - **The list sees TCP only**: a server that speaks UDP on the per-client port works, but the list cannot tell that it is running.
 - **One /24**: numbers 2 to 254.
+- **Transfer counts start over when wg-easy restarts.**
 - **Handshakes are forgotten when wg-easy restarts.** A connection is missed only if wg-easy restarts before the next check, and that costs nothing while the client keeps connecting.
 - **The page is in Japanese.**
 

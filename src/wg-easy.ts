@@ -9,6 +9,8 @@ const ClientSchema = z.object({
   enabled: z.boolean(),
   expiresAt: InstantSchema.nullable(),
   latestHandshakeAt: InstantSchema.nullable(),
+  transferRx: z.number().nullable(),
+  transferTx: z.number().nullable(),
 });
 
 const PageSchema = z.object({
