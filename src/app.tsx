@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Issued } from "./issued.js";
 import { List } from "./list.js";
 import { remaining } from "./remaining.js";
+import type { Services } from "./services.js";
 import { Top } from "./top.js";
 import type { WgEasy } from "./wg-easy.js";
 
@@ -18,13 +19,14 @@ const IssueSchema = z.object({
 
 type AppOptions = {
   wgEasy: WgEasy;
+  services: Services;
   domain: string;
   portBase: number;
   first: Temporal.Duration;
   idle: Temporal.Duration;
 };
 
-export const createApp = ({ wgEasy, domain, portBase, first, idle }: AppOptions) => {
+export const createApp = ({ wgEasy, services, domain, portBase, first, idle }: AppOptions) => {
   const app = new Hono();
   const limits = { firstMinutes: first.minutes, idleDays: idle.hours / 24 };
   const numberOf = (address: string) => Number(address.split(".").at(-1));
@@ -37,15 +39,17 @@ export const createApp = ({ wgEasy, domain, portBase, first, idle }: AppOptions)
   app.get("/list", async (c) => {
     const now = Temporal.Now.instant();
     const clients = await wgEasy.list();
-    const tunnels = clients
-      .map((client) => ({
+    const rows = await Promise.all(
+      clients.map(async (client) => ({
         number: numberOf(client.ipv4Address),
         name: client.name,
         host: hostOf(client.ipv4Address),
         port: portOf(client.ipv4Address),
+        running: await services.running(client, now),
         remaining: remaining(client.expiresAt, now),
-      }))
-      .toSorted((a, b) => a.number - b.number);
+      })),
+    );
+    const tunnels = rows.toSorted((a, b) => a.number - b.number);
 
     return c.html(<List domain={domain} tunnels={tunnels} />);
   });
