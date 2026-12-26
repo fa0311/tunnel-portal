@@ -32,7 +32,7 @@ Three small parts, each doing one thing:
 tunnel-portal itself does three things:
 
 - **Issue**: you type a name and press the button. It creates a wg-easy client that expires in `FIRST_MINUTES` and shows its configuration once, as a download, a QR code and text.
-- **List**: `/list` shows every tunnel with its name, address, what is running on it, whether it is connected, how much it has transferred and time left. For that it tries a TCP connection to ports 8000, 25565 and the client's own port of every connected client when the page is opened, and keeps the answer for 5 seconds.
+- **List**: `/list` shows every tunnel with its name, address, what is running on it, whether it is connected, how much it has sent and received and time left. For that it tries a TCP connection to ports 8000, 25565 and the client's own port of every connected client when the page is opened, and keeps the answer for 5 seconds.
 - **Extend**: every `CHECK_INTERVAL_SECONDS` it moves the expiry of each client that has connected to `IDLE_DAYS` after its latest handshake.
 - **Remove**: a client whose expiry has passed is deleted, which frees its number.
 

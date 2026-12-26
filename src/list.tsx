@@ -9,7 +9,8 @@ type ListProps = {
     port: number;
     running: Running;
     connection: string;
-    traffic: string;
+    sent: string;
+    received: string;
     remaining: string;
   }[];
 };
@@ -39,7 +40,7 @@ export const List = ({ domain, tunnels }: ListProps) => (
     </p>
     <h1>発行済みの一覧</h1>
     <p class="lead">
-      つながっている間は、期限が自動で延びます。「動いているもの」は、いま外から入れるサーバーです。通信量は、サーバーが最後に再起動してからの合計です。
+      つながっている間は、期限が自動で延びます。「動いているもの」は、いま外から入れるサーバーです。↑ は PC から出た量、↓ は PC に届いた量で、サーバーが最後に再起動してからの合計です。
     </p>
 
     {tunnels.length === 0 ? (
@@ -56,7 +57,7 @@ export const List = ({ domain, tunnels }: ListProps) => (
           </tr>
         </thead>
         <tbody>
-          {tunnels.map(({ name, host, port, running, connection, traffic, remaining }) => (
+          {tunnels.map(({ name, host, port, running, connection, sent, received, remaining }) => (
             <tr>
               <td>{name}</td>
               <td>
@@ -67,7 +68,9 @@ export const List = ({ domain, tunnels }: ListProps) => (
               </td>
               <td class="nowrap">
                 {connection}
-                <span class="sub">{traffic}</span>
+                <span class="sub">
+                  ↑ {sent} ↓ {received}
+                </span>
               </td>
               <td>{remaining}</td>
             </tr>
