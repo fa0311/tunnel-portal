@@ -1,5 +1,6 @@
 # tunnel.example.com          -> tunnel-portal (issue page)
 # <number>.tunnel.example.com -> nginx -> 10.8.0.<number>:8000
+# port 30000+<number>         -> nginx -> 10.8.0.<number>, same port (TCP and UDP)
 # wg.example.com              -> wg-easy admin UI (keep this one private)
 services:
   wg-easy:
@@ -11,6 +12,8 @@ services:
     ports:
       - "51820:51820/udp"
       - "25565:25565/tcp"
+      - "30002-30254:30002-30254/tcp"
+      - "30002-30254:30002-30254/udp"
     environment:
       - INSECURE=true # TLS is terminated by Traefik
       - DISABLE_IPV6=true

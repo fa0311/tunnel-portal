@@ -3,6 +3,7 @@ import { Layout } from "./layout.js";
 type IssuedProps = {
   name: string;
   host: string;
+  port: number;
   configuration: string;
   qrcode: string;
   firstMinutes: number;
@@ -12,11 +13,30 @@ type IssuedProps = {
 const dataUrl = (type: string, content: string) =>
   `data:${type};base64,${Buffer.from(content).toString("base64")}`;
 
-export const Issued = ({ name, host, configuration, qrcode, firstMinutes, idleDays }: IssuedProps) => (
+export const Issued = ({ name, host, port, configuration, qrcode, firstMinutes, idleDays }: IssuedProps) => (
   <Layout title={host}>
     <p class="brand">発行できました</p>
     <h1>{name} の URL</h1>
     <p class="url">https://{host}</p>
+    <div class="routes">
+      <div class="card route">
+        <span class="label">サイト</span>
+        <span class="from">https://{host}</span>
+        <span class="to">→ PC の 8000 番ポート</span>
+      </div>
+      <div class="card route">
+        <span class="label">Minecraft</span>
+        <span class="from">{host}</span>
+        <span class="to">→ PC の 25565 番ポート</span>
+      </div>
+      <div class="card route">
+        <span class="label">そのほか(TCP / UDP)</span>
+        <span class="from">
+          {host}:{port}
+        </span>
+        <span class="to">→ PC の {port} 番ポート</span>
+      </div>
+    </div>
     <p class="warn">
       <strong>{firstMinutes} 分以内に 2 まで済ませてください。</strong>
       つながないままだと、この URL は消えます。この画面を閉じると設定ファイルは受け取れなくなります。
@@ -59,6 +79,13 @@ export const Issued = ({ name, host, configuration, qrcode, firstMinutes, idleDa
         <p>
           Minecraft はいつも通り起動し、接続先として <code>{host}</code> を教えます。
         </p>
+        <p>
+          ほかのゲームやアプリは PC の <code>{port}</code> 番ポートで動かし、接続先として{" "}
+          <code>
+            {host}:{port}
+          </code>{" "}
+          を教えます。TCP と UDP のどちらも届きます。
+        </p>
       </li>
     </ol>
 
@@ -68,6 +95,10 @@ export const Issued = ({ name, host, configuration, qrcode, firstMinutes, idleDa
       <li>
         サーバーが <code>localhost</code> だけで待ち受けていると届きません。<code>0.0.0.0</code>{" "}
         で待ち受けてください(Vite なら <code>--host</code>)。
+      </li>
+      <li>
+        <code>{port}</code> 番以外のポートには届きません。サーバーの設定で待ち受けポートを{" "}
+        <code>{port}</code> に変えてください。
       </li>
       <li>
         発行から {firstMinutes} 分以内につながなかったときと、{idleDays} 日使わなかったときは URL が消えます。

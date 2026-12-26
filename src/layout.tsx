@@ -112,6 +112,7 @@ const style = `
   .steps .button { margin: 0.5rem 0 0.2rem; }
 
   .routes { display: grid; gap: 0.8rem; }
+  .url + .routes { margin-bottom: 1.2rem; }
   .route { display: grid; gap: 0.3rem; }
   .route .label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
   .route .from { font-family: ui-monospace, monospace; font-weight: 600; overflow-wrap: anywhere; }
