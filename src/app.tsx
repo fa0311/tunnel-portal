@@ -48,7 +48,9 @@ export const createApp = ({ wgEasy, services, domain, portBase, first, idle }: A
         port: portOf(client.ipv4Address),
         running: await services.running(client, now),
         connection: connection(client.latestHandshakeAt, now),
-        traffic: traffic((client.transferRx ?? 0) + (client.transferTx ?? 0)),
+        // 向きはクライアントの PC から見たもの。wg-easy の Rx はサーバーが受け取った量なので、PC からの送信になる。
+        sent: traffic(client.transferRx ?? 0),
+        received: traffic(client.transferTx ?? 0),
         remaining: remaining(client.expiresAt, now),
       })),
     );
